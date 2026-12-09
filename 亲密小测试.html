@@ -16,6 +16,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .deco:nth-child(2){top:10px;right:20px;transform:rotate(15deg)}
 .deco:nth-child(3){bottom:10px;left:50%;transform:translateX(-50%)}
 .content{padding:24px}
+.progress{height:6px;background:#ffe0e6;border-radius:3px;margin:0 0 20px;overflow:hidden;display:none}
+.progress.show{display:block}
+.progress-bar{height:100%;background:linear-gradient(90deg,#ff9a9e,#fad0c4);border-radius:3px;transition:width 0.3s ease;width:0}
 .question{display:none}
 .question.active{display:block;animation:fadeIn 0.4s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -34,8 +37,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .btn-next{background:linear-gradient(135deg,#ff9a9e,#fad0c4);color:#fff;box-shadow:0 4px 12px rgba(255,154,158,0.3)}
 .btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(255,154,158,0.4)}
 .btn-next:disabled{opacity:0.5;cursor:not-allowed;transform:none}
-.progress{height:6px;background:#ffe0e6;border-radius:3px;margin:20px 0 0;overflow:hidden}
-.progress-bar{height:100%;background:linear-gradient(90deg,#ff9a9e,#fad0c4);border-radius:3px;transition:width 0.3s ease}
 .result{display:none;text-align:center;animation:fadeIn 0.5s ease}
 .result.active{display:block}
 .result-emoji{font-size:64px;margin:16px 0 8px;animation:bounce 0.6s ease}
@@ -54,15 +55,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 .restart-btn{width:100%;padding:14px;border:2px solid #ffe0e6;border-radius:16px;font-size:15px;font-weight:500;cursor:pointer;background:#fff;color:#ff6b81;margin-top:12px;transition:all 0.2s}
 .restart-btn:hover{background:#fff5f8;border-color:#ff9a9e}
 .tip{font-size:12px;color:#ccc;text-align:center;margin-top:16px;padding:0 20px}
-.music-note{text-align:center;font-size:13px;color:#ff9a9e;margin-top:12px;opacity:0.8}
-.welcome{display:none;text-align:center;padding:60px 24px;animation:fadeIn 0.5s ease}
-.welcome.active{display:block}
+.welcome{text-align:center;padding:48px 24px 56px;animation:fadeIn 0.5s ease}
 .welcome-emoji{font-size:72px;margin-bottom:20px;animation:bounce 0.8s ease}
 .welcome h2{font-size:24px;color:#333;margin-bottom:12px}
 .welcome p{font-size:15px;color:#999;line-height:1.8;margin-bottom:32px}
-.start-btn{padding:24px 64px;border:none;border-radius:50px;font-size:20px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#ff9a9e,#fad0c4);color:#fff;box-shadow:0 4px 16px rgba(255,154,158,0.3);transition:all 0.2s;user-select:none}
+.start-btn{display:inline-block;padding:20px 56px;border:none;border-radius:50px;font-size:20px;font-weight:600;cursor:pointer;background:linear-gradient(135deg,#ff9a9e,#fad0c4);color:#fff;box-shadow:0 4px 16px rgba(255,154,158,0.3);transition:all 0.2s;user-select:none;-webkit-tap-highlight-color:transparent}
 .start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,154,158,0.4)}
-.music-note span{cursor:pointer}
 </style>
 </head>
 <body>
@@ -75,18 +73,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hira
 <p>测测你们的关系亲密度</p>
 </div>
 <div class="content">
-<div class="progress"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
-<div id="quiz"></div>
-<div id="welcome" class="welcome active">
+<div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div id="welcome" class="welcome">
 <div class="welcome-emoji">💕</div>
 <h2>亲密小测试</h2>
+<p>10 道题，大约 2 分钟<br>看看你们的关系有多近</p>
 <div class="start-btn" onclick="startQuiz()">点击测试</div>
 </div>
+<div id="quiz"></div>
 <div id="result" class="result"></div>
 </div>
 </div>
 <script>
-const questions=[
+var questions=[
 {q:"你们多久联系一次？",opts:[{t:"每天都要聊几句",s:5},{t:"两三天联系一次",s:4},{t:"一周左右联系一次",s:3},{t:"想起来才联系",s:2},{t:"基本不主动联系",s:1}]},
 {q:"对方发消息，你多久回复？",opts:[{t:"看到了马上回",s:5},{t:"半小时内回",s:4},{t:"当天内回",s:3},{t:"隔天才回",s:2},{t:"经常忘了回",s:1}]},
 {q:"你们聊天时最常聊什么？",opts:[{t:"日常琐事+分享生活",s:5},{t:"兴趣爱好话题",s:4},{t:"偶尔聊聊近况",s:3},{t:"基本只聊正事",s:2},{t:"没什么共同话题",s:1}]},
@@ -98,140 +97,91 @@ const questions=[
 {q:"对方喜欢什么，你清楚吗？",opts:[{t:"非常清楚，甚至比TA自己还清楚",s:5},{t:"大部分清楚",s:4},{t:"知道一些",s:3},{t:"只知道表面",s:2},{t:"完全不清楚",s:1}]},
 {q:"你们一起做过最难忘的事是？",opts:[{t:"有一件共同难忘的回忆",s:5},{t:"几件值得回忆的事",s:4},{t:"有一些共同经历",s:3},{t:"没什么特别难忘的",s:2},{t:"几乎没什么共同经历",s:1}]}
 ];
-let current=0,answers=[];
+var icons=['💕','💗','💖','💔','🥺'];
+var current=0;
+var answers=[];
+
+function startQuiz(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('progress').classList.add('show');
+  current=0;
+  answers=[];
+  render();
+}
+
 function render(){
-const q=questions[current];
-const total=questions.length;
-document.getElementById('progressBar').style.width=((current)/total*100)+'%';
-let html=`<div class="question active"><div class="q-num">第 ${current+1} / ${total} 题</div><div class="q-text">${q.q}</div><div class="options">`;
-q.opts.forEach((o,i)=>{
-const sel=answers[current]===i?'selected':'';
-const icons=['💕','💗','💖','💔','🥺'];
-html+=`<div class="opt ${sel}" onclick="pick(${i})"><span class="opt-icon">${icons[i]}</span><span class="opt-text">${o.t}</span></div>`;
-});
-html+=`</div><div class="btn-row"><button class="btn btn-prev" onclick="prev()" ${current===0?'style="visibility:hidden"':''}>上一题</button><button class="btn btn-next" onclick="next()" ${answers[current]===undefined?'disabled':''}>${current===total-1?'看结果 🎉':'下一题 →'}</button></div></div>`;
-document.getElementById('quiz').innerHTML=html;
+  var q=questions[current];
+  var total=questions.length;
+  document.getElementById('progressBar').style.width=(current/total*100)+'%';
+  var html='<div class="question active"><div class="q-num">第 '+(current+1)+' / '+total+' 题</div><div class="q-text">'+q.q+'</div><div class="options">';
+  for(var i=0;i<q.opts.length;i++){
+    var sel=(answers[current]===i)?' selected':'';
+    html+='<div class="opt'+sel+'" onclick="pick('+i+')"><span class="opt-icon">'+icons[i]+'</span><span class="opt-text">'+q.opts[i].t+'</span></div>';
+  }
+  html+='</div><div class="btn-row">';
+  html+='<button class="btn btn-prev" onclick="prev()"'+(current===0?' style="visibility:hidden"':'')+'>上一题</button>';
+  html+='<button class="btn btn-next" onclick="next()"'+(answers[current]===undefined?' disabled':'')+'>'+(current===total-1?'看结果 🎉':'下一题 →')+'</button>';
+  html+='</div></div>';
+  document.getElementById('quiz').innerHTML=html;
 }
-function pick(i){answers[current]=i;let audioCtx=null,musicPlaying=false;
-function playMusic(){
-if(musicPlaying)return;
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-const masterGain=audioCtx.createGain();
-masterGain.gain.value=0.12;
-masterGain.connect(audioCtx.destination);
-musicPlaying=true;
-const melody=[{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:783.99,dur:0.5},{note:659.25,dur:0.5},{note:587.33,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:392,dur:0.5}];
-const bass=[{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2},{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2}];
-let t=audioCtx.currentTime+0.1;
-melody.forEach(m=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-t=audioCtx.currentTime+0.1;
-bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-setTimeout(()=>{musicPlaying=false;},10000);
+
+function pick(i){
+  answers[current]=i;
+  render();
 }
-function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
-function prev(){if(current>0){current--;let audioCtx=null,musicPlaying=false;
-function playMusic(){
-if(musicPlaying)return;
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-const masterGain=audioCtx.createGain();
-masterGain.gain.value=0.12;
-masterGain.connect(audioCtx.destination);
-musicPlaying=true;
-const melody=[{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:783.99,dur:0.5},{note:659.25,dur:0.5},{note:587.33,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:392,dur:0.5}];
-const bass=[{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2},{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2}];
-let t=audioCtx.currentTime+0.1;
-melody.forEach(m=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-t=audioCtx.currentTime+0.1;
-bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-setTimeout(()=>{musicPlaying=false;},10000);
+
+function prev(){
+  if(current>0){current--;render();}
 }
-function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}}
+
 function next(){
-if(answers[current]===undefined)return;
-if(current<questions.length-1){current++;let audioCtx=null,musicPlaying=false;
-function playMusic(){
-if(musicPlaying)return;
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-const masterGain=audioCtx.createGain();
-masterGain.gain.value=0.12;
-masterGain.connect(audioCtx.destination);
-musicPlaying=true;
-const melody=[{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:783.99,dur:0.5},{note:659.25,dur:0.5},{note:587.33,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:392,dur:0.5}];
-const bass=[{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2},{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2}];
-let t=audioCtx.currentTime+0.1;
-melody.forEach(m=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-t=audioCtx.currentTime+0.1;
-bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-setTimeout(()=>{musicPlaying=false;},10000);
+  if(answers[current]===undefined)return;
+  if(current<questions.length-1){current++;render();}
+  else{showResult();}
 }
-function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
-else{showResult();}
-}
+
 function showResult(){
-let score=0;
-answers.forEach((a,i)=>{score+=questions[i].opts[a].s;});
-const pct=Math.round(score/questions.length/5*100);
-document.getElementById('progressBar').style.width='100%';
-let emoji,label,desc,tags;
-if(pct>=90){emoji='💞';label='灵魂伴侣级';desc='你们的默契已经到了不需要语言的程度。TA一个眼神你就懂，TA没说你也知道。这种亲密度在人群里不到 5%。珍惜它，这是很多人求而不得的。';tags=[{t:'默契满分',c:'tag-pink'},{t:'灵魂伴侣',c:'tag-blue'},{t:'珍惜这段关系',c:'tag-green'}];}
-else if(pct>=75){emoji='💕';label='亲密无间';desc='你们的关系非常亲密，彼此了解很深。虽然偶尔有小摩擦，但你们总能找到办法化解。这是一段让人羡慕的关系，继续保持这份用心。';tags=[{t:'关系很好',c:'tag-pink'},{t:'彼此了解',c:'tag-blue'},{t:'继续加油',c:'tag-green'}];}
-else if(pct>=60){emoji='💗';label='关系不错';desc='你们的关系处于不错的状态，有一定的亲密度和理解。偶尔会有一些小隔阂，但整体是温暖的。多花点时间在一起，会更亲密。';tags=[{t:'还有提升空间',c:'tag-orange'},{t:'多花时间',c:'tag-blue'},{t:'继续了解',c:'tag-green'}];}
-else if(pct>=40){emoji='💖';label='需要磨合';desc='你们的关系还在磨合期，亲密度有提升空间。可能有些话没说开，有些事没做到位。不用急，慢慢来，多沟通多陪伴，亲密度会慢慢涨上来的。';tags=[{t:'需要沟通',c:'tag-orange'},{t:'慢慢来',c:'tag-blue'},{t:'别急',c:'tag-green'}];}
-else{emoji='🥺';label='需要努力';desc='你们的关系目前比较疏远，亲密度偏低。这不代表没戏，可能只是还没找到相处的节奏。不妨主动一点，从一件小事开始，慢慢拉近距离。';tags=[{t:'主动一点',c:'tag-orange'},{t:'从小事开始',c:'tag-blue'},{t:'别放弃',c:'tag-green'}];}
-let tagHtml=tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');
-document.getElementById('quiz').style.display='none';
-document.getElementById('result').innerHTML=`<div class="result-emoji">${emoji}</div><div class="result-score">${pct}</div><div class="result-label">${label}</div><div class="result-desc">${desc}</div><div class="result-tags">${tagHtml}</div><button class="share-btn" onclick="share()">📤 分享给朋友</button><button class="restart-btn" onclick="restart()">🔄 再测一次</button><div class="music-note">🎵 此刻适合听一首 <span onclick="stopMusic()">🎵 陶喆《爱很简单》</span></div>
-<div class="tip">结果仅供参考，真心才是最重要的 💕</div>`;
-document.getElementById('result').classList.add('active');
+  var score=0;
+  for(var i=0;i<answers.length;i++){score+=questions[i].opts[answers[i]].s;}
+  var pct=Math.round(score/questions.length/5*100);
+  document.getElementById('progressBar').style.width='100%';
+  var emoji,label,desc,tags;
+  if(pct>=90){emoji='💞';label='灵魂伴侣级';desc='你们的默契已经到了不需要语言的程度。TA一个眼神你就懂，TA没说你也知道。这种亲密度在人群里不到 5%。珍惜它，这是很多人求而不得的。';tags=[{t:'默契满分',c:'tag-pink'},{t:'灵魂伴侣',c:'tag-blue'},{t:'珍惜这段关系',c:'tag-green'}];}
+  else if(pct>=75){emoji='💕';label='亲密无间';desc='你们的关系非常亲密，彼此了解很深。虽然偶尔有小摩擦，但你们总能找到办法化解。这是一段让人羡慕的关系，继续保持这份用心。';tags=[{t:'关系很好',c:'tag-pink'},{t:'彼此了解',c:'tag-blue'},{t:'继续加油',c:'tag-green'}];}
+  else if(pct>=60){emoji='💗';label='关系不错';desc='你们的关系处于不错的状态，有一定的亲密度和理解。偶尔会有一些小隔阂，但整体是温暖的。多花点时间在一起，会更亲密。';tags=[{t:'还有提升空间',c:'tag-orange'},{t:'多花时间',c:'tag-blue'},{t:'继续了解',c:'tag-green'}];}
+  else if(pct>=40){emoji='💖';label='需要磨合';desc='你们的关系还在磨合期，亲密度有提升空间。可能有些话没说开，有些事没做到位。不用急，慢慢来，多沟通多陪伴，亲密度会慢慢涨上来的。';tags=[{t:'需要沟通',c:'tag-orange'},{t:'慢慢来',c:'tag-blue'},{t:'别急',c:'tag-green'}];}
+  else{emoji='🥺';label='需要努力';desc='你们的关系目前比较疏远，亲密度偏低。这不代表没戏，可能只是还没找到相处的节奏。不妨主动一点，从一件小事开始，慢慢拉近距离。';tags=[{t:'主动一点',c:'tag-orange'},{t:'从小事开始',c:'tag-blue'},{t:'别放弃',c:'tag-green'}];}
+  var tagHtml='';
+  for(var j=0;j<tags.length;j++){tagHtml+='<span class="tag '+tags[j].c+'">'+tags[j].t+'</span>';}
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').innerHTML='<div class="result-emoji">'+emoji+'</div><div class="result-score">'+pct+'</div><div class="result-label">'+label+'</div><div class="result-desc">'+desc+'</div><div class="result-tags">'+tagHtml+'</div><button class="share-btn" onclick="share()">📤 分享给朋友</button><button class="restart-btn" onclick="restart()">🔄 再测一次</button><div class="tip">结果仅供参考，真心才是最重要的 💕</div>';
+  document.getElementById('result').classList.add('active');
 }
+
 function share(){
-if(navigator.share){
-navigator.share({title:'亲密小测试',text:'我测了亲密度，看看你们是多少分？',url:location.href}).catch(()=>{});
-}else{
-const url=location.href;
-if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>{alert('链接已复制，去发给朋友吧！');});}
-else{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('链接已复制，去发给朋友吧！');}
+  if(navigator.share){
+    navigator.share({title:'亲密小测试',text:'我测了亲密度，看看你们是多少分？',url:location.href}).catch(function(){});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(location.href).then(function(){alert('链接已复制，去发给朋友吧！');});
+  }else{
+    var ta=document.createElement('textarea');
+    ta.value=location.href;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('链接已复制，去发给朋友吧！');
+  }
 }
+
+function restart(){
+  document.getElementById('result').classList.remove('active');
+  document.getElementById('result').innerHTML='';
+  document.getElementById('quiz').style.display='block';
+  current=0;
+  answers=[];
+  render();
 }
-function restart(){current=0;answers=[];document.getElementById('result').classList.remove('active');document.getElementById('quiz').style.display='block';let audioCtx=null,musicPlaying=false;
-function playMusic(){
-if(musicPlaying)return;
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-const masterGain=audioCtx.createGain();
-masterGain.gain.value=0.12;
-masterGain.connect(audioCtx.destination);
-musicPlaying=true;
-const melody=[{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:783.99,dur:0.5},{note:659.25,dur:0.5},{note:587.33,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:392,dur:0.5}];
-const bass=[{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2},{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2}];
-let t=audioCtx.currentTime+0.1;
-melody.forEach(m=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-t=audioCtx.currentTime+0.1;
-bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-setTimeout(()=>{musicPlaying=false;},10000);
-}
-function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
-let audioCtx=null,musicPlaying=false;
-function playMusic(){
-if(musicPlaying)return;
-audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-const masterGain=audioCtx.createGain();
-masterGain.gain.value=0.12;
-masterGain.connect(audioCtx.destination);
-musicPlaying=true;
-const melody=[{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:783.99,dur:0.5},{note:659.25,dur:0.5},{note:587.33,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:523.25,dur:0.5},{note:587.33,dur:0.5},{note:659.25,dur:0.5},{note:523.25,dur:0.5},{note:392,dur:0.5},{note:440,dur:0.5},{note:392,dur:0.5}];
-const bass=[{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2},{note:261.63,dur:2},{note:196,dur:2},{note:220,dur:2}];
-let t=audioCtx.currentTime+0.1;
-melody.forEach(m=>{const o=audioCtx.createOscillator();o.type='sine';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-t=audioCtx.currentTime+0.1;
-bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequency.value=m.note;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.05);g.gain.exponentialRampToValueAtTime(0.001,t+m.dur);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+m.dur+0.1);t+=m.dur;});
-setTimeout(()=>{musicPlaying=false;},10000);
-}
-function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
 </script>
 </body>
 </html>
