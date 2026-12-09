@@ -129,8 +129,7 @@ bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequen
 setTimeout(()=>{musicPlaying=false;},10000);
 }
 function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
-render();}
+function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
 function prev(){if(current>0){current--;let audioCtx=null,musicPlaying=false;
 function playMusic(){
 if(musicPlaying)return;
@@ -148,8 +147,7 @@ bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequen
 setTimeout(()=>{musicPlaying=false;},10000);
 }
 function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
-render();}}
+function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}}
 function next(){
 if(answers[current]===undefined)return;
 if(current<questions.length-1){current++;let audioCtx=null,musicPlaying=false;
@@ -169,8 +167,7 @@ bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequen
 setTimeout(()=>{musicPlaying=false;},10000);
 }
 function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
-render();}
+function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
 else{showResult();}
 }
 function showResult(){
@@ -216,8 +213,7 @@ bass.forEach(m=>{const o=audioCtx.createOscillator();o.type='triangle';o.frequen
 setTimeout(()=>{musicPlaying=false;},10000);
 }
 function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
-function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
-render();}
+function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}}
 let audioCtx=null,musicPlaying=false;
 function playMusic(){
 if(musicPlaying)return;
@@ -236,7 +232,6 @@ setTimeout(()=>{musicPlaying=false;},10000);
 }
 function stopMusic(){if(!musicPlaying)return;musicPlaying=false;if(audioCtx)audioCtx.close();}
 function startQuiz(){document.getElementById('welcome').classList.remove('active');document.getElementById('quiz').style.display='block';playMusic();render();}
-render();
 </script>
 </body>
 </html>
